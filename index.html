@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --ink:#0E1013;
+  --ink-soft:#161A20;
+  --ink-card:#1B1F26;
+  --paper:#F3EFE6;
+  --paper-dim:#B9B6AC;
+  --brass:#C6A15B;
+  --brass-bright:#E7C888;
+  --slate:#878C96;
+  --burgundy:#9A4444;
+  --line: rgba(243,239,230,0.10);
+  --line-strong: rgba(243,239,230,0.20);
+  --shadow: 0 20px 60px rgba(0,0,0,0.45);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--ink);
+  color:var(--paper);
+  font-family:'Inter', sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{ background:var(--brass); color:var(--ink); }
+
+.serif{ font-family:'Fraunces', serif; }
+.mono{ font-family:'JetBrains Mono', monospace; }
+
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; cursor:pointer; background:none; border:none; color:inherit; }
+input, textarea{ font-family:inherit; }
+
+.eyebrow{
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--brass);
+  display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{
+  content:'';
+  width:24px; height:1px; background:var(--brass);
+  display:inline-block;
+}
+
+/* ---------- Spine rail (desktop nav) ---------- */
+.spine{
+  position:fixed; left:0; top:0; bottom:0; width:64px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:28px; z-index:200;
+}
+.spine-track{
+  position:absolute; left:31px; top:14%; bottom:14%; width:1px; background:var(--line-strong);
+}
+.spine-fill{
+  position:absolute; left:31px; top:14%; width:1px; background:var(--brass);
+  height:0%; transition:height .12s linear;
+}
+.spine-dot{
+  position:relative; z-index:2; width:9px; height:9px; border-radius:50%;
+  background:var(--ink); border:1px solid var(--slate);
+  transition:all .35s cubic-bezier(.2,.8,.2,1);
+}
+.spine-dot.active{ background:var(--brass); border-color:var(--brass); box-shadow:0 0 0 4px rgba(198,161,91,0.18); }
+.spine-label{
+  position:absolute; left:24px; white-space:nowrap;
+  font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:.12em;
+  color:var(--paper); background:var(--ink-card); padding:5px 9px; border:1px solid var(--line-strong);
+  opacity:0; transform:translateX(-6px); pointer-events:none;
+  transition:all .25s ease;
+}
+.spine-item:hover .spine-label{ opacity:1; transform:translateX(0); }
+
+.main{ margin-left:64px; }
+@media (max-width:860px){
+  .spine{ display:none; }
+  .main{ margin-left:0; }
+  .topbar-progress{ display:block !important; }
+}
+
+.topbar-progress{
+  display:none; position:fixed; top:0; left:0; height:2px; background:var(--brass);
+  z-index:250; width:0%; transition:width .1s linear;
+}
+
+/* ---------- Layout helpers ---------- */
+.wrap{ max-width:1180px; margin:0 auto; padding:0 48px; }
+@media (max-width:640px){ .wrap{ padding:0 22px; } }
+
+section{ position:relative; padding:140px 0; }
+section.compact{ padding:100px 0; }
+
+.reveal{ opacity:0; transform:translateY(26px); transition:opacity .9s cubic-bezier(.16,.9,.2,1), transform .9s cubic-bezier(.16,.9,.2,1); }
+.reveal.in-view{ opacity:1; transform:translateY(0); }
+@media (prefers-reduced-motion: reduce){
+  .reveal{ opacity:1; transform:none; transition:none; }
+  html{ scroll-behavior:auto; }
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+  position:relative; padding-top:110px; padding-bottom:80px;
+}
+.hero-spot{
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(600px circle at var(--x,50%) var(--y,20%), rgba(198,161,91,0.09), transparent 60%);
+  transition:background .1s ease;
+}
+.hero-kicker{ margin-bottom:26px; }
+.hero-name{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  font-size:clamp(44px, 8.6vw, 108px);
+  line-height:0.98;
+  letter-spacing:-0.01em;
+  display:flex; flex-wrap:wrap;
+}
+.hero-name .ch{
+  display:inline-block;
+  opacity:0; transform:translateY(28px);
+  animation:chIn .8s cubic-bezier(.16,.9,.2,1) forwards;
+}
+@keyframes chIn{ to{ opacity:1; transform:translateY(0); } }
+.hero-role{
+  margin-top:22px; font-size:clamp(15px,2vw,20px); color:var(--brass-bright);
+  font-family:'Fraunces', serif; font-style:italic; font-weight:400;
+}
+.hero-bio{
+  margin-top:28px; max-width:560px; color:var(--paper-dim); font-size:16.5px;
+}
+.hero-actions{ margin-top:44px; display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+.btn-ghost{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--paper); border-bottom:1px solid var(--line-strong); padding-bottom:6px;
+  transition:all .3s ease;
+}
+.btn-ghost:hover{ color:var(--brass-bright); border-color:var(--brass); gap:14px; }
+.hero-empty-hint{
+  margin-top:44px; padding:16px 18px; border:1px dashed var(--line-strong); border-radius:10px;
+  color:var(--slate); font-size:13.5px; max-width:520px;
+}
+.hero-empty-hint b{ color:var(--brass-bright); font-weight:500; }
+
+/* ---------- Section headings ---------- */
+.sec-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:56px; flex-wrap:wrap; }
+.sec-title{ font-family:'Fraunces', serif; font-weight:500; font-size:clamp(30px,4vw,48px); margin-top:14px; }
+
+/* ---------- Works grid ---------- */
+.grid{
+  display:grid; grid-template-columns:repeat(2, 1fr); gap:28px;
+}
+@media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+
+.card{
+  position:relative; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  background:var(--ink-card);
+  transition:transform .5s cubic-bezier(.16,.9,.2,1), border-color .4s ease, box-shadow .5s ease;
+}
+.card:hover{ transform:translateY(-6px); border-color:var(--line-strong); box-shadow:var(--shadow); }
+.card-media{
+  position:relative; height:230px; overflow:hidden; cursor:pointer;
+  background:linear-gradient(135deg, #1c2027, #262b33);
+  display:flex; align-items:center; justify-content:center;
+}
+.card-media img{ width:100%; height:100%; object-fit:cover; transition:transform .7s cubic-bezier(.16,.9,.2,1); }
+.card:hover .card-media img{ transform:scale(1.06); }
+.card-media .placeholder-letter{
+  font-family:'Fraunces', serif; font-style:italic; font-weight:400; font-size:96px; color:rgba(198,161,91,0.28);
+  transition:transform .7s cubic-bezier(.16,.9,.2,1);
+}
+.card:hover .placeholder-letter{ transform:scale(1.08) rotate(-2deg); }
+.stamp{
+  position:absolute; top:14px; right:14px; z-index:3;
+  font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.08em;
+  color:var(--brass-bright); border:1px solid rgba(198,161,91,0.45); background:rgba(14,16,19,0.6);
+  padding:4px 9px; border-radius:20px; backdrop-filter:blur(4px);
+}
+.card-body{ padding:22px 24px 24px; }
+.card-cat{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--slate); display:flex; justify-content:space-between; }
+.card-title{ font-family:'Fraunces', serif; font-weight:500; font-size:22px; margin-top:10px; }
+.card-desc{ margin-top:10px; color:var(--paper-dim); font-size:14.5px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.card-tools{
+  position:absolute; top:14px; left:14px; z-index:4; display:flex; gap:8px;
+}
+.icon-btn{
+  width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:rgba(14,16,19,0.75); border:1px solid var(--line-strong); backdrop-filter:blur(4px);
+  transition:all .25s ease; font-size:13px;
+}
+.icon-btn:hover{ background:var(--brass); color:var(--ink); border-color:var(--brass); }
+
+.card-add{
+  border:1.5px dashed var(--line-strong); border-radius:14px; min-height:230px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  color:var(--slate); transition:all .3s ease;
+}
+.card-add:hover{ border-color:var(--brass); color:var(--brass-bright); background:rgba(198,161,91,0.04); }
+.card-add .plus{ font-size:28px; font-family:'Fraunces', serif; }
+
+.empty-state{
+  border:1px dashed var(--line-strong); border-radius:16px; padding:70px 30px; text-align:center; color:var(--slate);
+}
+.empty-state .serif{ font-size:26px; color:var(--paper); display:block; margin-bottom:10px; }
+
+/* ---------- About ---------- */
+.about-grid{ display:grid; grid-template-columns:0.9fr 1.6fr; gap:60px; }
+@media (max-width:760px){ .about-grid{ grid-template-columns:1fr; gap:30px; } }
+.about-num{ font-family:'Fraunces', serif; font-size:120px; color:var(--ink-soft); font-weight:600; line-height:1; -webkit-text-stroke:1px var(--line-strong); }
+.about-text{ font-size:17.5px; color:var(--paper-dim); max-width:640px; }
+.skills{ margin-top:30px; display:flex; flex-wrap:wrap; gap:10px; }
+.skill-chip{
+  font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:.05em;
+  border:1px solid var(--line-strong); padding:7px 13px; border-radius:20px; color:var(--paper-dim);
+  transition:all .3s ease;
+}
+.skill-chip:hover{ border-color:var(--brass); color:var(--brass-bright); }
+
+/* ---------- Contact ---------- */
+.contact-main{ font-family:'Fraunces', serif; font-size:clamp(28px,5vw,58px); font-weight:500; }
+.contact-main a{ border-bottom:1px solid var(--line-strong); transition:all .3s ease; }
+.contact-main a:hover{ color:var(--brass-bright); border-color:var(--brass); }
+.contact-links{ margin-top:36px; display:flex; gap:14px; flex-wrap:wrap; }
+.pill{
+  font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.05em;
+  border:1px solid var(--line-strong); padding:10px 18px; border-radius:30px;
+  display:inline-flex; align-items:center; gap:8px; transition:all .3s ease;
+}
+.pill:hover{ border-color:var(--brass); background:rgba(198,161,91,0.08); color:var(--brass-bright); }
+
+footer{ padding:40px 0 60px; border-top:1px solid var(--line); }
+.foot-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; color:var(--slate); font-size:13px; }
+.foot-row .mono{ font-size:11px; letter-spacing:.08em; }
+
+/* ---------- Edit FAB ---------- */
+.fab{
+  position:fixed; right:26px; bottom:26px; z-index:300;
+  width:56px; height:56px; border-radius:50%; background:var(--ink-card);
+  border:1px solid var(--line-strong); display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  transition:all .3s cubic-bezier(.2,.8,.2,1);
+}
+.fab:hover{ transform:translateY(-3px) scale(1.05); border-color:var(--brass); }
+.fab.on{ background:var(--brass); color:var(--ink); border-color:var(--brass); }
+.fab-note{
+  position:fixed; right:92px; bottom:40px; z-index:299;
+  font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--brass-bright);
+  background:var(--ink-card); border:1px solid var(--line-strong); padding:8px 12px; border-radius:8px;
+  opacity:0; transform:translateX(8px); transition:all .3s ease; pointer-events:none;
+}
+.fab-note.show{ opacity:1; transform:translateX(0); }
+
+/* ---------- Modal ---------- */
+.overlay{
+  position:fixed; inset:0; background:rgba(6,7,9,0.78); backdrop-filter:blur(6px);
+  z-index:400; display:flex; align-items:center; justify-content:center; padding:24px;
+  opacity:0; pointer-events:none; transition:opacity .35s ease;
+}
+.overlay.show{ opacity:1; pointer-events:auto; }
+.modal{
+  background:var(--ink-soft); border:1px solid var(--line-strong); border-radius:16px;
+  max-width:640px; width:100%; max-height:86vh; overflow-y:auto;
+  padding:36px; position:relative;
+  transform:translateY(18px) scale(.98); transition:transform .35s cubic-bezier(.16,.9,.2,1);
+}
+.overlay.show .modal{ transform:translateY(0) scale(1); }
+.modal-wide{ max-width:760px; }
+.modal-close{
+  position:absolute; top:20px; right:20px; width:34px; height:34px; border-radius:50%;
+  border:1px solid var(--line-strong); display:flex; align-items:center; justify-content:center;
+  transition:all .25s ease;
+}
+.modal-close:hover{ background:var(--burgundy); border-color:var(--burgundy); }
+.modal h3{ font-family:'Fraunces', serif; font-size:26px; font-weight:500; margin-bottom:22px; padding-right:30px; }
+.field{ margin-bottom:18px; }
+.field label{ display:block; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--slate); margin-bottom:8px; }
+.field input, .field textarea{
+  width:100%; background:var(--ink); border:1px solid var(--line-strong); border-radius:8px;
+  padding:12px 14px; color:var(--paper); font-size:14.5px; transition:border-color .25s ease;
+}
+.field input:focus, .field textarea:focus{ outline:none; border-color:var(--brass); }
+.field textarea{ resize:vertical; min-height:90px; }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:520px){ .field-row{ grid-template-columns:1fr; } }
+.modal-actions{ display:flex; gap:12px; margin-top:26px; }
+.btn-solid{
+  background:var(--brass); color:var(--ink); font-weight:600; font-size:13.5px;
+  padding:12px 22px; border-radius:8px; transition:all .25s ease;
+}
+.btn-solid:hover{ background:var(--brass-bright); }
+.btn-outline{
+  border:1px solid var(--line-strong); padding:12px 22px; border-radius:8px; font-size:13.5px; color:var(--paper-dim);
+  transition:all .25s ease;
+}
+.btn-outline:hover{ border-color:var(--burgundy); color:var(--burgundy); }
+.btn-danger{ color:var(--burgundy); border-color:rgba(154,68,68,0.4); }
+
+.detail-cat{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--brass); letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px; }
+.detail-desc{ color:var(--paper-dim); font-size:15.5px; margin-top:16px; line-height:1.8; white-space:pre-wrap; }
+.detail-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.detail-media{ width:100%; border-radius:10px; overflow:hidden; margin-bottom:6px; background:var(--ink-card); min-height:180px; display:flex; align-items:center; justify-content:center; }
+.detail-media img{ width:100%; display:block; }
+
+.hint-lock{ display:flex; align-items:center; gap:10px; color:var(--slate); font-size:12.5px; margin-bottom:8px; }
+
+/* ---------- Toast ---------- */
+.toast-wrap{ position:fixed; top:24px; right:24px; z-index:500; display:flex; flex-direction:column; gap:10px; }
+.toast{
+  font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--paper);
+  background:var(--ink-card); border:1px solid var(--brass); padding:12px 18px; border-radius:8px;
+  box-shadow:var(--shadow); transform:translateX(120%); transition:transform .4s cubic-bezier(.16,.9,.2,1);
+}
+.toast.show{ transform:translateX(0); }
+
+.inline-editable{ position:relative; }
+.edit-pencil{
+  display:inline-flex; align-items:center; gap:8px; margin-top:18px;
+  font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--brass-bright);
+  border:1px solid rgba(198,161,91,0.4); padding:8px 14px; border-radius:20px;
+  transition:all .25s ease;
+}
+.edit-pencil:hover{ background:rgba(198,161,91,0.08); }
+
+::-webkit-scrollbar{ width:9px; }
+::-webkit-scrollbar-track{ background:var(--ink); }
+::-webkit-scrollbar-thumb{ background:var(--ink-card); border:2px solid var(--ink); border-radius:10px; }
+</style>
+</head>
+<body>
+
+<div class="topbar-progress" id="topbarProgress"></div>
+
+<div class="spine" id="spine">
+  <div class="spine-track"></div>
+  <div class="spine-fill" id="spineFill"></div>
+</div>
+
+<div class="main">
+  <div id="app"></div>
+</div>
+
+<button class="fab" id="fab" title="Mode Edit">✎</button>
+<div class="fab-note" id="fabNote"></div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modalContent"></div></div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   DATA LAYER
+============================================================ */
+const STORAGE_KEY = 'portfolio_data';
+const defaultData = {
+  profile:{
+    name:'Nama Anda',
+    role:'Peran / Bidang Kamu',
+    bio:'Ceritakan secara singkat siapa kamu, apa yang kamu kerjakan, dan pendekatan yang kamu pakai dalam bekerja. Tulisan ini akan tampil di bagian utama halaman.',
+    email:'', phone:'', linkedin:'', github:'', website:'',
+    skills:[],
+    editPassword:null
+  },
+  projects:[]
+};
+
+let data = null;
+let ui = { editMode:false, unlocked:false, modal:null, activeSection:'hero' };
+
+async function loadData(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    data = res ? JSON.parse(res.value) : structuredCloneSafe(defaultData);
+  }catch(e){
+    data = structuredCloneSafe(defaultData);
+  }
+  render();
+}
+function structuredCloneSafe(o){ return JSON.parse(JSON.stringify(o)); }
+
+async function saveData(msg){
+  try{
+    const r = await window.storage.set(STORAGE_KEY, JSON.stringify(data), true);
+    if(!r){ toast('Gagal menyimpan, coba lagi.'); return false; }
+    if(msg) toast(msg);
+    return true;
+  }catch(e){
+    toast('Gagal menyimpan, coba lagi.');
+    return false;
+  }
+}
+
+/* ============================================================
+   UTIL
+============================================================ */
+function esc(s){
+  if(s===undefined || s===null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function uid(){ return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function toast(msg){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=> el.remove(), 400); }, 2600);
+}
+function pad3(n){ return String(n).padStart(3,'0'); }
+
+/* ============================================================
+   RENDER
+============================================================ */
+function render(){
+  const p = data.profile;
+  const projects = data.projects;
+
+  const heroName = (p.name || 'Nama Anda').split('').map((ch,i)=>
+    `<span class="ch" style="animation-delay:${(i*0.028).toFixed(2)}s">${ch===' '?'&nbsp;':esc(ch)}</span>`
+  ).join('');
+
+  const skillsHtml = (p.skills||[]).map(s=>`<span class="skill-chip">${esc(s)}</span>`).join('') ||
+    (ui.editMode ? `<span style="color:var(--slate); font-size:13px;">Belum ada skill — tambahkan lewat Edit Profil.</span>` : '');
+
+  const projectsHtml = projects.map((proj, idx) => cardHtml(proj, idx)).join('');
+  const addCard = ui.editMode ? `
+    <div class="card-add" onclick="openProjectModal()">
+      <div class="plus">+</div>
+      <div class="mono" style="font-size:11.5px; letter-spacing:.08em;">TAMBAH KARYA</div>
+    </div>` : '';
+
+  const worksBody = (projects.length === 0 && !ui.editMode) ? `
+    <div class="empty-state reveal">
+      <span class="serif">Karya akan tampil di sini</span>
+      <div class="mono" style="font-size:12px;">Halaman ini masih kosong.</div>
+    </div>` : `<div class="grid">${projectsHtml}${addCard}</div>`;
+
+  const contactPills = [
+    p.email ? `<a class="pill" href="mailto:${esc(p.email)}">✉ Email</a>` : '',
+    p.phone ? `<a class="pill" href="tel:${esc(p.phone)}">☎ ${esc(p.phone)}</a>` : '',
+    p.linkedin ? `<a class="pill" href="${esc(safeUrl(p.linkedin))}" target="_blank" rel="noopener">in LinkedIn</a>` : '',
+    p.github ? `<a class="pill" href="${esc(safeUrl(p.github))}" target="_blank" rel="noopener">⌥ GitHub</a>` : '',
+    p.website ? `<a class="pill" href="${esc(safeUrl(p.website))}" target="_blank" rel="noopener">⌘ Situs</a>` : '',
+  ].filter(Boolean).join('');
+
+  const emptyContactHint = (!p.email && !p.phone && !p.linkedin && !p.github && !p.website) ?
+    `<div style="margin-top:20px; color:var(--slate); font-size:13px;">${ui.editMode ? 'Tambahkan kontak lewat Edit Profil di bawah.' : 'Kontak belum ditambahkan.'}</div>` : '';
+
+  document.getElementById('app').innerHTML = `
+    <section class="hero" id="hero">
+      <div class="hero-spot" id="heroSpot"></div>
+      <div class="wrap">
+        <div class="eyebrow hero-kicker">01 — BERANDA</div>
+        <h1 class="hero-name">${heroName}</h1>
+        <div class="hero-role">${esc(p.role || 'Peran / Bidang Kamu')}</div>
+        <p class="hero-bio">${esc(p.bio || '')}</p>
+        <div class="hero-actions">
+          <a class="btn-ghost" href="#karya">Lihat Karya →</a>
+          <a class="btn-ghost" href="#kontak">Hubungi Saya →</a>
+          ${ui.editMode ? `<button class="edit-pencil" onclick="openProfileModal()">✎ Edit Profil</button>` : ''}
+        </div>
+        ${(!p.name || p.name==='Nama Anda') ? `
+        <div class="hero-empty-hint">
+          <b>Ini halaman kamu.</b> Klik tombol edit (✎) di kanan bawah untuk mengunci mode edit, lalu isi profil dan tambahkan karya — tanpa perlu mengubah kode apa pun.
+        </div>`: ''}
+      </div>
+    </section>
+
+    <section class="compact" id="karya">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">02 — KARYA TERPILIH</div>
+            <div class="sec-title">Karya</div>
+          </div>
+          <div class="mono" style="color:var(--slate); font-size:12px;">${projects.length ? pad3(projects.length) + ' ENTRI' : ''}</div>
+        </div>
+        ${worksBody}
+      </div>
+    </section>
+
+    <section id="tentang">
+      <div class="wrap">
+        <div class="eyebrow reveal" style="margin-bottom:30px;">03 — TENTANG</div>
+        <div class="about-grid">
+          <div class="reveal"><div class="about-num">03</div></div>
+          <div class="reveal">
+            <p class="about-text">${esc(p.bio || 'Belum ada deskripsi.')}</p>
+            <div class="skills">${skillsHtml}</div>
+            ${ui.editMode ? `<button class="edit-pencil" onclick="openProfileModal()" style="margin-top:24px;">✎ Edit Tentang &amp; Skill</button>` : ''}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compact" id="kontak">
+      <div class="wrap">
+        <div class="eyebrow reveal" style="margin-bottom:26px;">04 — MARI TERHUBUNG</div>
+        <div class="reveal contact-main">
+          ${p.email ? `Kirim ide, tawaran kerja, atau sekadar sapa —<br><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : 'Siap menerima peluang &amp; kolaborasi baru.'}
+        </div>
+        <div class="contact-links reveal">${contactPills}</div>
+        ${emptyContactHint}
+      </div>
+      <footer>
+        <div class="wrap foot-row">
+          <div class="mono">© ${new Date().getFullYear()} ${esc(p.name || 'PORTFOLIO')}</div>
+          <div class="mono">DIBUAT UNTUK DIKIRIM, BUKAN HANYA DILIHAT</div>
+        </div>
+      </footer>
+    </section>
+  `;
+
+  renderSpine();
+  setupObservers();
+  setupHeroSpotlight();
+  updateFab();
+}
+
+function safeUrl(u){
+  if(!u) return '#';
+  if(/^https?:\/\//i.test(u)) return u;
+  if(u.startsWith('mailto:') || u.startsWith('tel:')) return u;
+  return 'https://' + u;
+}
+
+function cardHtml(proj, idx){
+  const initial = (proj.title || '?').trim().charAt(0).toUpperCase() || '?';
+  const media = proj.image
+    ? `<img src="${esc(proj.image)}" alt="${esc(proj.title)}" onerror="this.parentElement.innerHTML='<span class=&quot;placeholder-letter&quot;>${esc(initial)}</span>'">`
+    : `<span class="placeholder-letter">${esc(initial)}</span>`;
+  const tools = ui.editMode ? `
+    <div class="card-tools">
+      <button class="icon-btn" onclick="event.stopPropagation(); openProjectModal('${proj.id}')" title="Edit">✎</button>
+      <button class="icon-btn" onclick="event.stopPropagation(); confirmDeleteProject('${proj.id}')" title="Hapus">✕</button>
+    </div>` : '';
+  return `
+    <div class="card reveal">
+      ${tools}
+      <div class="stamp">No. ${pad3(idx+1)}</div>
+      <div class="card-media" onclick="openProjectDetail('${proj.id}')">${media}</div>
+      <div class="card-body">
+        <div class="card-cat"><span>${esc(proj.category || 'Karya')}</span><span>${esc(proj.year || '')}</span></div>
+        <div class="card-title">${esc(proj.title || 'Tanpa judul')}</div>
+        <div class="card-desc">${esc(proj.description || '')}</div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   SPINE / SCROLL PROGRESS
+============================================================ */
+const sections = [
+  { id:'hero', label:'BERANDA' },
+  { id:'karya', label:'KARYA' },
+  { id:'tentang', label:'TENTANG' },
+  { id:'kontak', label:'KONTAK' },
+];
+
+function renderSpine(){
+  const spine = document.getElementById('spine');
+  spine.querySelectorAll('.spine-item').forEach(n=>n.remove());
+  sections.forEach(s=>{
+    const item = document.createElement('a');
+    item.href = '#' + s.id;
+    item.className = 'spine-item';
+    item.style.position='relative'; item.style.zIndex='2';
+    item.innerHTML = `<span class="spine-dot" data-id="${s.id}"></span><span class="spine-label">${s.label}</span>`;
+    spine.appendChild(item);
+  });
+  updateActiveSpine();
+}
+
+function updateActiveSpine(){
+  let current = 'hero';
+  let minDist = Infinity;
+  sections.forEach(s=>{
+    const el = document.getElementById(s.id);
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    const dist = Math.abs(r.top - 120);
+    if(r.top <= 160 && dist < minDist){ minDist = dist; current = s.id; }
+  });
+  document.querySelectorAll('.spine-dot').forEach(d=>{
+    d.classList.toggle('active', d.dataset.id === current);
+  });
+}
+
+function updateScrollProgress(){
+  const scrollTop = window.scrollY;
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? Math.min(100, (scrollTop/docH)*100) : 0;
+  const fill = document.getElementById('spineFill');
+  if(fill) fill.style.height = pct + '%';
+  const topbar = document.getElementById('topbarProgress');
+  if(topbar) topbar.style.width = pct + '%';
+  updateActiveSpine();
+}
+window.addEventListener('scroll', updateScrollProgress, { passive:true });
+
+/* ============================================================
+   REVEAL ON SCROLL
+============================================================ */
+let observer;
+function setupObservers(){
+  if(observer) observer.disconnect();
+  observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in-view'); observer.unobserve(e.target); } });
+  }, { threshold:0.15 });
+  document.querySelectorAll('.reveal').forEach(el=> observer.observe(el));
+}
+
+/* ============================================================
+   HERO SPOTLIGHT
+============================================================ */
+function setupHeroSpotlight(){
+  const hero = document.getElementById('hero');
+  const spot = document.getElementById('heroSpot');
+  if(!hero || !spot) return;
+  hero.onmousemove = (e)=>{
+    const r = hero.getBoundingClientRect();
+    const x = ((e.clientX - r.left)/r.width*100).toFixed(1);
+    const y = ((e.clientY - r.top)/r.height*100).toFixed(1);
+    spot.style.setProperty('--x', x+'%');
+    spot.style.setProperty('--y', y+'%');
+  };
+}
+
+/* ============================================================
+   EDIT MODE / LOCK
+============================================================ */
+function updateFab(){
+  const fab = document.getElementById('fab');
+  fab.classList.toggle('on', ui.editMode);
+  fab.textContent = ui.editMode ? '✓' : '✎';
+}
+
+document.getElementById('fab').addEventListener('click', async ()=>{
+  if(ui.editMode){
+    ui.editMode = false;
+    render();
+    toast('Mode edit dimatikan');
+    return;
+  }
+  // turning ON
+  if(!data.profile.editPassword){
+    openModal('setPassword');
+  } else if(ui.unlocked){
+    ui.editMode = true; render();
+  } else {
+    openModal('enterPassword');
+  }
+});
+
+const fabNote = document.getElementById('fabNote');
+document.getElementById('fab').addEventListener('mouseenter', ()=>{
+  fabNote.textContent = ui.editMode ? 'Selesai edit' : 'Mode edit — tambahkan karyamu';
+  fabNote.classList.add('show');
+});
+document.getElementById('fab').addEventListener('mouseleave', ()=> fabNote.classList.remove('show'));
+
+/* ============================================================
+   MODALS
+============================================================ */
+const overlay = document.getElementById('overlay');
+const modalContent = document.getElementById('modalContent');
+
+function closeModal(){
+  overlay.classList.remove('show');
+  ui.modal = null;
+}
+overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+
+function openModal(type, payload){
+  ui.modal = { type, payload };
+  modalContent.className = 'modal' + (type==='projectDetail' || type==='projectForm' ? ' modal-wide' : '');
+
+  if(type === 'setPassword'){
+    modalContent.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>Buat Kata Sandi Edit</h3>
+      <p style="color:var(--slate); font-size:13px; margin-bottom:20px;">
+        Karena halaman ini akan kamu bagikan ke orang lain, buat kata sandi sederhana supaya hanya kamu yang bisa mengubah isinya. Bukan sistem keamanan tingkat tinggi — cukup untuk mencegah orang lain iseng mengedit.
+      </p>
+      <div class="field"><label>Kata Sandi</label><input type="password" id="pwInput" placeholder="Minimal 4 karakter" /></div>
+      <div class="modal-actions">
+        <button class="btn-solid" onclick="setPassword()">Simpan &amp; Aktifkan Edit</button>
+        <button class="btn-outline" onclick="closeModal()">Batal</button>
+      </div>`;
+  }
+  if(type === 'enterPassword'){
+    modalContent.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>Masuk Mode Edit</h3>
+      <div class="field"><label>Kata Sandi</label><input type="password" id="pwInput" placeholder="Masukkan kata sandi" /></div>
+      <div id="pwError" style="color:var(--burgundy); font-size:12.5px; display:none; margin-bottom:8px;">Kata sandi salah.</div>
+      <div class="modal-actions">
+        <button class="btn-solid" onclick="checkPassword()">Masuk</button>
+        <button class="btn-outline" onclick="closeModal()">Batal</button>
+      </div>`;
+  }
+  if(type === 'profile'){
+    const p = data.profile;
+    modalContent.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>Edit Profil</h3>
+      <div class="field"><label>Nama</label><input id="f_name" value="${esc(p.name)}" /></div>
+      <div class="field"><label>Peran / Bidang</label><input id="f_role" value="${esc(p.role)}" placeholder="mis. Desainer Produk / Software Engineer" /></div>
+      <div class="field"><label>Bio Singkat</label><textarea id="f_bio">${esc(p.bio)}</textarea></div>
+      <div class="field"><label>Skill (pisahkan dengan koma)</label><input id="f_skills" value="${esc((p.skills||[]).join(', '))}" placeholder="mis. Figma, React, Riset Pengguna" /></div>
+      <div class="field-row">
+        <div class="field"><label>Email</label><input id="f_email" value="${esc(p.email)}" /></div>
+        <div class="field"><label>Telepon / WhatsApp</label><input id="f_phone" value="${esc(p.phone)}" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>LinkedIn</label><input id="f_linkedin" value="${esc(p.linkedin)}" placeholder="linkedin.com/in/..." /></div>
+        <div class="field"><label>GitHub</label><input id="f_github" value="${esc(p.github)}" placeholder="github.com/..." /></div>
+      </div>
+      <div class="field"><label>Situs Lain</label><input id="f_website" value="${esc(p.website)}" /></div>
+      <div class="modal-actions">
+        <button class="btn-solid" onclick="saveProfile()">Simpan Perubahan</button>
+        <button class="btn-outline" onclick="closeModal()">Batal</button>
+      </div>`;
+  }
+  if(type === 'projectForm'){
+    const isEdit = !!payload;
+    const proj = payload ? data.projects.find(x=>x.id===payload) : { title:'', category:'', year:new Date().getFullYear(), description:'', image:'', link:'', tags:[] };
+    modalContent.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>${isEdit ? 'Edit Karya' : 'Tambah Karya Baru'}</h3>
+      <div class="field"><label>Judul</label><input id="pf_title" value="${esc(proj.title)}" placeholder="Nama proyek / karya" /></div>
+      <div class="field-row">
+        <div class="field"><label>Kategori</label><input id="pf_category" value="${esc(proj.category)}" placeholder="mis. Desain UI, Fotografi, Riset" /></div>
+        <div class="field"><label>Tahun</label><input id="pf_year" value="${esc(proj.year)}" placeholder="2026" /></div>
+      </div>
+      <div class="field"><label>Deskripsi</label><textarea id="pf_description" placeholder="Ceritakan tentang karya ini, peranmu, dan hasilnya.">${esc(proj.description)}</textarea></div>
+      <div class="field"><label>URL Gambar (opsional)</label><input id="pf_image" value="${esc(proj.image)}" placeholder="https://..." /></div>
+      <div class="field"><label>Tautan Proyek (opsional)</label><input id="pf_link" value="${esc(proj.link)}" placeholder="https://..." /></div>
+      <div class="field"><label>Tag (pisahkan dengan koma)</label><input id="pf_tags" value="${esc((proj.tags||[]).join(', '))}" placeholder="mis. Figma, Mobile, 2026" /></div>
+      <div class="modal-actions">
+        <button class="btn-solid" onclick="saveProject(${isEdit ? `'${payload}'` : 'null'})">${isEdit ? 'Simpan Perubahan' : 'Tambahkan Karya'}</button>
+        <button class="btn-outline" onclick="closeModal()">Batal</button>
+      </div>`;
+  }
+  if(type === 'projectDetail'){
+    const proj = data.projects.find(x=>x.id===payload);
+    if(!proj){ closeModal(); return; }
+    const media = proj.image ? `<div class="detail-media"><img src="${esc(proj.image)}" alt="${esc(proj.title)}"></div>` : '';
+    const tags = (proj.tags||[]).map(t=>`<span class="skill-chip">${esc(t)}</span>`).join('');
+    const link = proj.link ? `<a class="btn-ghost" style="margin-top:22px;" href="${esc(safeUrl(proj.link))}" target="_blank" rel="noopener">Lihat Selengkapnya →</a>` : '';
+    modalContent.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      ${media}
+      <div class="detail-cat">${esc(proj.category||'Karya')} · ${esc(proj.year||'')}</div>
+      <h3>${esc(proj.title)}</h3>
+      <div class="detail-desc">${esc(proj.description || 'Belum ada deskripsi.')}</div>
+      <div class="detail-tags">${tags}</div>
+      ${link}`;
+  }
+  if(type === 'confirmDelete'){
+    const proj = data.projects.find(x=>x.id===payload);
+    modalContent.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>Hapus Karya Ini?</h3>
+      <p style="color:var(--slate); font-size:14px; margin-bottom:22px;">"${esc(proj?proj.title:'')}" akan dihapus secara permanen dari halaman ini.</p>
+      <div class="modal-actions">
+        <button class="btn-solid" style="background:var(--burgundy); color:var(--paper);" onclick="deleteProject('${payload}')">Ya, Hapus</button>
+        <button class="btn-outline" onclick="closeModal()">Batal</button>
+      </div>`;
+  }
+
+  overlay.classList.add('show');
+  const first = modalContent.querySelector('input, textarea');
+  if(first) setTimeout(()=> first.focus(), 250);
+}
+
+function openProfileModal(){ openModal('profile'); }
+function openProjectModal(id){ openModal('projectForm', id || null); }
+function openProjectDetail(id){ openModal('projectDetail', id); }
+function confirmDeleteProject(id){ openModal('confirmDelete', id); }
+
+/* ---- password ---- */
+function setPassword(){
+  const val = document.getElementById('pwInput').value.trim();
+  if(val.length < 4){ toast('Kata sandi minimal 4 karakter'); return; }
+  data.profile.editPassword = val;
+  ui.unlocked = true; ui.editMode = true;
+  saveData();
+  closeModal(); render();
+  toast('Mode edit aktif — silakan tambahkan karyamu');
+}
+function checkPassword(){
+  const val = document.getElementById('pwInput').value.trim();
+  if(val === data.profile.editPassword){
+    ui.unlocked = true; ui.editMode = true;
+    closeModal(); render();
+    toast('Mode edit aktif');
+  } else {
+    document.getElementById('pwError').style.display = 'block';
+  }
+}
+
+/* ---- profile ---- */
+function saveProfile(){
+  const p = data.profile;
+  p.name = document.getElementById('f_name').value.trim() || 'Nama Anda';
+  p.role = document.getElementById('f_role').value.trim();
+  p.bio = document.getElementById('f_bio').value.trim();
+  p.skills = document.getElementById('f_skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  p.email = document.getElementById('f_email').value.trim();
+  p.phone = document.getElementById('f_phone').value.trim();
+  p.linkedin = document.getElementById('f_linkedin').value.trim();
+  p.github = document.getElementById('f_github').value.trim();
+  p.website = document.getElementById('f_website').value.trim();
+  closeModal();
+  saveData('Profil tersimpan');
+  render();
+}
+
+/* ---- projects ---- */
+function saveProject(existingId){
+  const title = document.getElementById('pf_title').value.trim();
+  if(!title){ toast('Judul karya wajib diisi'); return; }
+  const proj = {
+    id: existingId || uid(),
+    title,
+    category: document.getElementById('pf_category').value.trim(),
+    year: document.getElementById('pf_year').value.trim(),
+    description: document.getElementById('pf_description').value.trim(),
+    image: document.getElementById('pf_image').value.trim(),
+    link: document.getElementById('pf_link').value.trim(),
+    tags: document.getElementById('pf_tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+  };
+  if(existingId){
+    const idx = data.projects.findIndex(x=>x.id===existingId);
+    data.projects[idx] = proj;
+  } else {
+    data.projects.unshift(proj);
+  }
+  closeModal();
+  saveData(existingId ? 'Karya diperbarui' : 'Karya ditambahkan');
+  render();
+}
+function deleteProject(id){
+  data.projects = data.projects.filter(x=>x.id!==id);
+  closeModal();
+  saveData('Karya dihapus');
+  render();
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+loadData();
+</script>
+</body>
+</html>
